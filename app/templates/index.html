@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Running Times</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    <style>
+      body {
+        padding: 20px;
+      }
+      table {
+        margin-top: 20px;
+      }
+      h1, h2 {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="container mt-3">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+</div>
+
+<div class="d-flex align-items-center mb-4">
+  <img src="{{ url_for('static', filename='images/cover.jpg') }}" alt="Event Cover" class="img-fluid rounded me-3" style="max-height: 150px; width: auto;">
+  <h1 class="mb-0">Ranking Table</h1>
+</div>
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Runner Name</th>
+                    <th>Bib Number</th>
+                    <th>Last Lap Time (s)</th>
+                    <th>Loop Count (s)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for names in name %}
+                <tr>
+                    <td>{{ names[4] }}</td>
+                    <td>{{ names[1] }}</td>
+                    <td>{{ names[0] }}</td>
+                    <td>{{ names[3] }}</td>
+                    <td>{{ names[2] }}</td>
+                    
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+<!--<div class="d-flex align-items-center mb-4"><h2>Record Time</h2></div>-->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <form method="post" action="{{ url_for('home') }}" class="d-flex gap-2 mb-0">
+    <input type="text" class="form-control" id="bib_number" name="bib_number" placeholder="Runner Bib Number" required>
+    <button type="submit" class="btn btn-primary">Record Time</button>
+  </form>
+
+  <a href="{{ url_for('register_runner') }}" class="btn btn-warning">Register New Runner</a>
+</div>
+
+</body>
+</html>

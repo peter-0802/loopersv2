@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}SuDo | Events Lists{% endblock %}
+
+{% block content %}
+
+<style>
+  .event-img {
+      height: 200px;              /* uniform height */
+      object-fit: cover;          /* crop to fit */
+      object-position: center;    /* focus center */
+      width: 100%;
+      border-top-left-radius: 0.25rem;
+      border-top-right-radius: 0.25rem;
+  }
+</style>
+
+<section class="py-5 text-center container">
+  <div class="row py-lg-5">
+    <div class="col-lg-6 col-md-8 mx-auto">
+      <h1>Events and Runners Management</h1>
+      {% if session.get('usersession') %}
+      <p>
+        <a href="#" class="btn btn-primary my-2" data-bs-toggle="modal" data-bs-target="#addEventModal">
+          Create an Event
+        </a>
+      </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="album py-5 bg-light">
+    <div class="container">
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+        {% for events in event %}
+        <div class="col">
+          <div class="card shadow-sm">
+            <img src="{{ url_for('static', filename='event_images/' + events.image) }}"
+              class="card-img-top event-img"
+              alt="{{ events.title }}">
+            <div class="card-body">
+              <h4>{{ events.title }}</h4>
+              <p class="card-text">
+                {{ events.location }}
+                <br>{{ events.date }}
+              </p>
+              <div class="d-flex justify-content-between align-items-center ">
+                <div class="btn-group">
+                  <a href="{{ url_for('event_page', event_id=events.id) }}"><button type="button"
+                      class="btn btn-sm btn-outline-primary">View</button></a>&nbsp;&nbsp;
+                  {% if session.get('usersession') %}
+                  <button type="button" class="btn btn-sm btn-outline-primary add-runner-btn" data-bs-toggle="modal"
+                    data-bs-target="#addRunnerModal" data-event-id="{{ events.id }}"
+                    data-categories="{{ events.categories|join(',') }}">
+                    Add a runner
+                  </button>&nbsp;&nbsp;
+                  
+                  <a href="{{ url_for('quick_log', event_id=events.id) }}"><button type="button"
+                      class="btn btn-sm btn-outline-primary">Logger</button></a>&nbsp;&nbsp;
+                  <a href="{{ url_for('event_scanner', event_id=events.id) }}"><button type="button"
+                      class="btn btn-sm btn-outline-primary">Scanner</button></a>&nbsp;&nbsp;
+                  {% endif %}
+                </div>
+                <!--<small class="text-muted">Just now</small>-->
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Bootstrap JS -->
+<!--<script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>-->
+
+
+<!-- Add Event Modal -->
+<div class="modal fade" id="addEventModal" tabindex="-1" aria-labelledby="addEventModal" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="/create_event" enctype="multipart/form-data">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addEventModal">Create Event</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="eventTitle" class="form-label">Event Title</label>
+            <input type="text" class="form-control" id="eventTitle" name="event_title" required>
+          </div>
+          <div class="mb-3">
+            <label for="event_loc" class="form-label">Location</label>
+            <input type="text" class="form-control" id="event_loc" name="event_loc" required>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="dateFrom" class="form-label">Date From</label>
+              <input type="date" class="form-control" id="dateFrom" name="date_from" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="dateTo" class="form-label">Date To</label>
+              <input type="date" class="form-control" id="dateTo" name="date_to" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="categoryInput" class="form-label">Category</label>
+            <div class="input-group">
+              <input type="text" class="form-control" id="categoryInput" placeholder="Enter category">
+              <button class="btn btn-outline-primary" type="button" id="addCategoryBtn">+</button>
+            </div>
+            <div id="categoryList" class="mt-2 d-flex flex-wrap gap-1"></div>
+          </div>
+          <!--For Image Upload-->
+          <div class="mb-3">
+            <label for="eventImage" class="form-label">Event Image</label>
+            <input type="file" class="form-control" id="eventImage" name="event_image" accept="image/*" required>
+          </div>
+          <!--For category badges-->
+          <input type="hidden" name="categories" id="categoriesInput">
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Submit</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add Runner Modal -->
+<div class="modal fade" id="addRunnerModal" tabindex="-1" aria-labelledby="addRunnerModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="/add-runner" enctype="multipart/form-data">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addRunnerModalLabel">Add Runner</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="runnerEventId" name="event_id">
+          <div class="mb-3">
+            <label for="bibNumber" class="form-label">Bib No.</label>
+            <input type="text" class="form-control" id="bibNumber" name="bib_number">
+          </div>
+          <div class="mb-3">
+            <label for="runnerName" class="form-label">Runner Name</label>
+            <input type="text" class="form-control" id="runnerName" name="runner_name" required>
+          </div>
+          <div class="mb-3">
+            <label for="runnerAge" class="form-label">Age</label>
+            <input type="number" class="form-control" id="runnerAge" name="runner_age" required>
+          </div>
+          <div class="mb-3">
+            <label for="runnerSex" class="form-label">Sex</label>
+            <select class="form-select" id="runnerSex" name="runner_sex" required>
+              <option value="">Select sex</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="runnerCategory" class="form-label">Category</label>
+            <select class="form-select" id="runnerCategory" name="runner_category" required>
+              <option value="">Select category</option>
+              <option value="solo">Solo</option>
+              <option value="team">Team</option>
+            </select>
+          </div>
+          <!--
+          <div class="mb-3">
+            <label for="runnerPhoto" class="form-label">Photo</label>
+            <input type="file" class="form-control" id="runnerPhoto" name="runner_photo" accept="image/*">
+          </div>
+          -->
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Submit</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+<script>
+  const addCategoryBtn = document.getElementById('addCategoryBtn');
+  const categoryInput = document.getElementById('categoryInput');
+  const categoryList = document.getElementById('categoryList');
+  const categoriesInput = document.getElementById('categoriesInput');
+
+  let categories = [];
+
+  function updateHiddenInput() {
+    categoriesInput.value = categories.join(',');
+  }
+
+  function createBadge(text) {
+    const badge = document.createElement('span');
+    badge.className = 'badge bg-primary text-white me-1 mb-1';
+    badge.innerHTML = `${text} <span style="cursor:pointer;" class="ms-1" onclick="this.parentElement.remove(); removeCategory('${text}')">&times;</span>`;
+    categoryList.appendChild(badge);
+  }
+
+  function removeCategory(name) {
+    categories = categories.filter(cat => cat !== name);
+    updateHiddenInput();
+  }
+
+  addCategoryBtn.addEventListener('click', () => {
+    const newCategory = categoryInput.value.trim();
+    if (newCategory && !categories.includes(newCategory)) {
+      categories.push(newCategory);
+      createBadge(newCategory);
+      updateHiddenInput();
+      categoryInput.value = '';
+    }
+  });
+
+  //New code to capture event_id for add runner modal
+  document.addEventListener('DOMContentLoaded', function () {
+    const addRunnerButtons = document.querySelectorAll('.add-runner-btn');
+    const runnerEventIdInput = document.getElementById('runnerEventId');
+
+    addRunnerButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const eventId = button.getAttribute('data-event-id');
+        runnerEventIdInput.value = eventId;
+      });
+    });
+  });
+
+
+
+  //cat
+  document.addEventListener('DOMContentLoaded', function () {
+    const runnerEventIdInput = document.getElementById('runnerEventId');
+    const runnerCategorySelect = document.getElementById('runnerCategory');
+
+    document.querySelectorAll('.add-runner-btn').forEach(button => {
+      button.addEventListener('click', () => {
+        const eventId = button.dataset.eventId;
+        const categories = button.dataset.categories.split(',');
+
+        // Set hidden input
+        runnerEventIdInput.value = eventId;
+
+        // Clear existing options
+        runnerCategorySelect.innerHTML = '<option value="">Select category</option>';
+
+        // Add new options
+        categories.forEach(cat => {
+          const option = document.createElement('option');
+          option.value = cat.trim();
+          option.textContent = cat.trim();
+          runnerCategorySelect.appendChild(option);
+        });
+      });
+    });
+  });
+</script>
+{% endblock %}

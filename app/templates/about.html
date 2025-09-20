@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Home - About{% endblock %}
+
+{% block content %}
+<main class="container mt-5 d-flex justify-content-center">
+  <div class="hero text-center">
+    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" width="75" height="75" class="mt-5">
+    <h1 class="display-4 fw-bold">Su.Do Athletics</h1>
+    <h2>You, Do You.</h2>
+    <p class="text-secondary">Empowering athletes to go beyond the finish line.</p>
+  </div>
+</main>
+{% endblock %}

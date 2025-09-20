@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+{% block title %}SuDo | Event{% endblock %}
+
+{% block content %}
+<style>
+  .event-hero {
+    width: 100%;
+    height: 360px;
+    /* consistent hero height */
+    object-fit: cover;
+    /* crop nicely */
+    border-radius: .5rem;
+  }
+
+  .sponsor-logo {
+    width: 100%;
+    height: 80px;
+    /* uniform logo height */
+    object-fit: contain;
+    /* keep aspect (no cropping) */
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: .5rem;
+    padding: .5rem;
+  }
+
+  .sponsor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: .75rem;
+  }
+</style>
+
+<style>
+  .sponsor-logo {
+    width: 100%;
+    height: 150px;
+    /* increased height */
+    object-fit: contain;
+    /* keep aspect ratio */
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: .5rem;
+    padding: 1rem;
+    /* extra padding */
+  }
+
+  .sponsor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    /* 🔥 Force 2 columns */
+    gap: 1rem;
+  }
+</style>
+
+
+<div class="container py-5" style="max-width: 1100px;">
+  <!-- Top actions -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="dropdown">
+      {% if session.get('usersession') %}
+      <button class="btn btn-secondary dropdown-toggle" type="button" id="moreActionsDropdown" data-bs-toggle="dropdown"
+        aria-expanded="false">
+        More actions
+      </button>
+      {% endif %}
+      <ul class="dropdown-menu" aria-labelledby="moreActionsDropdown">
+        <li data-bs-toggle="modal" data-bs-target="#updateEventModal">
+          <a class="dropdown-item" href="#">Edit</a>
+        </li>
+        <li>
+          <form method="POST" action="{{ url_for('delete_event', event_id=event['id']) }}">
+            <button type="submit" class="dropdown-item bg-danger text-white"
+              onclick="return confirm('Are you sure you want to delete this event?')">
+              Delete
+            </button>
+          </form>
+        </li>
+      </ul>
+    </div>
+
+    <a href="{{ url_for('event_result', event_id=event['id']) }}" class="btn btn-primary">View result</a>
+  </div>
+
+  <div class="row g-4">
+    <!-- LEFT: Event hero + details -->
+    <div class="col-lg-5">
+      <img src="{{ url_for('static', filename='event_images/' + event['image']) }}" alt="Event Image"
+        class="event-hero mb-3">
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h3 class="mb-2">{{ event['title'] }}</h3>
+          <p class="text-muted mb-1"><i class="bi bi-geo-alt"></i> {{ event['location'] }}</p>
+          <p class="text-muted"><i class="bi bi-calendar-event"></i> {{ event['start_date'] }} – {{ event['end_date'] }}
+          </p>
+
+          <!-- Categories (badges) -->
+          {% if event['categories'] and event['categories']|length > 0 %}
+          <div class="mb-3">
+            {% for cat in event['categories'] %}
+            <span class="badge bg-primary me-1 mb-1">{{ cat }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <!-- Runners table -->
+          <!-- Runners table -->
+          <div class="table-responsive">
+            <table class="table table-striped table-sm mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Bib Number</th>
+                  <th scope="col">Runner Name</th>
+                  {% if session.get('usersession') %}
+                  <th scope="col" class="text-end">Actions</th>
+                  {% endif %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for runner in runners %}
+                <tr>
+                  <td>{{ runner['bib_number'] }}</td>
+                  <td>{{ runner['name'] }}</td>
+
+                  {% if session.get('usersession') %}
+                  <td class="text-end">
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                      data-bs-target="#updateRunnerModal{{ runner['id'] }}">
+                      _/
+                    </button>
+                  </td>
+                  {% endif %}
+                </tr>
+
+                {% if session.get('usersession') %}
+                <!-- Update Runner Modal (one per runner) -->
+                <div class="modal fade" id="updateRunnerModal{{ runner['id'] }}" tabindex="-1" aria-hidden="true">
+                  <div class="modal-dialog">
+                    <div class="modal-content">
+                      <form method="post" action="{{ url_for('update_runner', runner_id=runner['id']) }}"
+                        enctype="multipart/form-data">
+                        <div class="modal-header">
+                          <h5 class="modal-title">Update Runner — {{ runner['name'] }}</h5>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="event_id" value="{{ event['id'] }}">
+                          <div class="mb-3">
+                            <label for="bibNumber" class="form-label">Bib No.</label>
+                            <input type="text" class="form-control" id="bibNumber" name="bib_number" value="{{ runner['bib_number'] }}">
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-control" name="runner_name" value="{{ runner['name'] }}"
+                              required>
+                          </div>
+
+                          <div class="mb-3">
+                            <label class="form-label">Age</label>
+                            <input type="number" class="form-control" name="runner_age" required>
+                          </div>
+
+                          <div class="mb-3">
+                            <label class="form-label">Sex</label>
+                            <select class="form-select" name="runner_sex" required>
+                              <option value="">Select sex</option>
+                              <option value="male" {% if runner.get('sex')=='male' %}selected{% endif %}>Male</option>
+                              <option value="female" {% if runner.get('sex')=='female' %}selected{% endif %}>Female
+                              </option>
+                            </select>
+                          </div>
+
+                          <div class="mb-3">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" name="runner_category" required>
+                              <option value="">Select category</option>
+                              {% for cat in event['categories'] %}
+                              <option value="{{ cat }}" {% if runner.get('race_category')==cat %}selected{% endif %}>
+                                {{ cat }}
+                              </option>
+                              {% endfor %}
+                            </select>
+                          </div>
+                          <!--
+                          <div class="mb-3">
+                            <label class="form-label">Photo (optional)</label>
+                            <input type="file" class="form-control" name="runner_photo" accept="image/*">
+                            {% if runner.get('photo') %}
+                            <small class="text-muted d-block mt-1">
+                              Current: {{ runner['photo'] }}
+                            </small>
+                            {% endif %}
+                          </div>
+                          -->
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="submit" class="btn btn-primary">Save</button>
+                          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+                {% endif %}
+                {% else %}
+                <tr>
+                  <td colspan="{% if session.get('usersession') %}3{% else %}2{% endif %}" class="text-muted">No runners
+                    yet</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Sponsors -->
+    <div class="col-lg-7">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="mb-0">Sponsors</h4>
+            {% if session.get('usersession') %}
+            <!-- Optional: trigger an "Add Sponsor" modal you may add later -->
+            <!-- <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addSponsorModal">Add</button> -->
+            {% endif %}
+          </div>
+
+          {% set sponsors = event.get('sponsors', []) %}
+          {% if sponsors and sponsors|length > 0 %}
+          <div class="sponsor-grid">
+            {% for logo in sponsors %}
+            <img src="{{ url_for('static', filename='sponsors/' ~ logo) }}" alt="Sponsor Logo" class="sponsor-logo">
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center text-muted py-4">
+            No sponsors yet.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Update Event Modal (unchanged) -->
+<div class="modal fade" id="updateEventModal" tabindex="-1" aria-labelledby="updateEventModal" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('update_event', event_id=event['id']) }}" enctype="multipart/form-data">
+        <div class="modal-header">
+          <h5 class="modal-title" id="updateEventModal">Update Event {{ event['title'] }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="eventTitle" class="form-label">Event Title</label>
+            <input type="text" class="form-control" id="eventTitle" name="event_title" value="{{ event['title'] }}"
+              required>
+          </div>
+          <div class="mb-3">
+            <label for="event_loc" class="form-label">Location</label>
+            <input type="text" class="form-control" id="event_loc" name="event_loc" value="{{ event['location'] }}"
+              required>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="dateFrom" class="form-label">Date From</label>
+              <input type="date" class="form-control" id="dateFrom" name="date_from" value="{{ event['start_date'] }}"
+                required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="dateTo" class="form-label">Date To</label>
+              <input type="date" class="form-control" id="dateTo" name="date_to" value="{{ event['end_date'] }}"
+                required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="categoryInput" class="form-label">Category</label>
+            <div class="input-group">
+              <input type="text" class="form-control" id="categoryInput" value="{{ event['categories_str'] }}"
+                placeholder="Enter category">
+              <button class="btn btn-outline-primary" type="button" id="addCategoryBtn">+</button>
+            </div>
+            <div id="categoryList" class="mt-2 d-flex flex-wrap gap-1"></div>
+          </div>
+
+          <div class="mb-3">
+            <label for="eventImage" class="form-label">Event Image</label>
+            <input type="file" class="form-control" id="eventImage" name="event_image" accept="image/*">
+          </div>
+
+          <input type="hidden" name="categories" id="categoriesInput">
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Submit</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const addCategoryBtn = document.getElementById('addCategoryBtn');
+  const categoryInput = document.getElementById('categoryInput');
+  const categoryList = document.getElementById('categoryList');
+  const categoriesInput = document.getElementById('categoriesInput');
+
+  let categories = [];
+
+  function updateHiddenInput() {
+    categoriesInput.value = categories.join(',');
+  }
+
+  function createBadge(text) {
+    const badge = document.createElement('span');
+    badge.className = 'badge bg-primary text-white me-1 mb-1';
+    badge.innerHTML = `${text} <span style="cursor:pointer;" class="ms-1" onclick="removeCategory('${text}', this)">&times;</span>`;
+    categoryList.appendChild(badge);
+  }
+
+  function removeCategory(name, el) {
+    categories = categories.filter(cat => cat !== name);
+    updateHiddenInput();
+    el.parentElement.remove();
+  }
+
+  addCategoryBtn.addEventListener('click', () => {
+    const newCategory = categoryInput.value.trim();
+    if (newCategory && !categories.includes(newCategory)) {
+      categories.push(newCategory);
+      createBadge(newCategory);
+      updateHiddenInput();
+      categoryInput.value = '';
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const prefilledCategories = "{{ event['categories_str'] | default('') }}".split(',');
+    prefilledCategories.forEach(cat => {
+      const trimmed = cat.trim();
+      if (trimmed && !categories.includes(trimmed)) {
+        categories.push(trimmed);
+        createBadge(trimmed);
+      }
+    });
+    updateHiddenInput();
+  });
+</script>
+{% endblock %}

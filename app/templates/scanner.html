@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}SuDo | Lap Scanner{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 500px;">
+  <!-- Header -->
+  <div class="text-center mb-4">
+    <img src="{{ url_for('static', filename='images/cover.jpg') }}"
+         alt="Event Cover"
+         class="img-fluid rounded mb-3"
+         style="max-height: 120px; width: auto;">
+    <h2 class="fw-bold">Lap Scanner</h2>
+    <p class="text-muted mb-0">Event: {{ event_name }}</p>
+  </div>
+
+  {% if session.get('usersession') %}
+  <!-- ✅ Post back to scanner, not results -->
+  <form method="post" action="{{ url_for('event_scanner', event_id=v_event_id) }}" class="text-center">
+    <div class="mb-3">
+      <input type="text"
+             class="form-control form-control-lg text-center"
+             id="bib_number"
+             name="bib_number"
+             placeholder="Enter or Scan Bib Number"
+             autofocus
+             required>
+    </div>
+    <div class="d-grid">
+      <button type="submit" class="btn btn-primary btn-lg">
+        ✅ Record Lap
+      </button>
+    </div>
+  </form>
+  {% else %}
+    <p class="text-danger text-center">⚠️ Please log in to record laps.</p>
+  {% endif %}
+</div>
+{% endblock %}
