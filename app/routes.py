@@ -315,6 +315,10 @@ def update_event(event_id):
 
 @app.route('/event_result/<int:event_id>', methods=['GET', 'POST'])
 def event_result(event_id):
+
+    now = datetime.now().strftime("%I:%M:%S %p")
+
+
     conn = sqlite3.connect('loopers.db')
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
@@ -408,7 +412,8 @@ def event_result(event_id):
         v_event_id=event_id,
         results=ranked_results,
         categories=categories,
-        selected_category=selected_category
+        selected_category=selected_category,
+        cDateTime=now
     )
 
 # Delete a lap

@@ -2,26 +2,42 @@
 {% block title %}Quick Log | {{ event['title'] }}{% endblock %}
 
 {% block content %}
+
+<style>
+  /* Force hidden items to stay hidden no matter what inline/bootstrap styles exist */
+  .runner-hidden {
+    display: none !important;
+  }
+</style>
+
 <div class="container py-3">
   <h2 class="text-center mb-3">Quick Lap Log</h2>
   <p class="text-center text-muted">{{ event['title'] }}</p>
 
-  <!-- Flash container (for AJAX messages) -->
+  <!-- Flash container -->
   <div id="flashContainer"></div>
 
   <!-- Search Bar -->
   <input type="text" id="searchInput" class="form-control mb-3" placeholder="Search runner by name or bib">
 
-  <div class="list-group">
+  <div class="list-group" id="runnerList">
     {% for runner in runners %}
-    <form method="post" class="list-group-item d-flex justify-content-between align-items-center flex-wrap">
-      <div class="flex-grow-1">
-        <div class="fw-bold">{{ runner['name'] }}</div>
-        <small class="text-muted">Bib: {{ runner['bib_number'] }}</small>
-      </div>
-      <input type="hidden" name="runner_id" value="{{ runner['id'] }}">
-      <button type="submit" class="btn btn-primary btn-sm ms-3">Log Lap</button>
-    </form>
+    <div 
+      class="list-group-item d-flex justify-content-between align-items-center flex-wrap runner-item"
+      data-name="{{ runner['name']|lower }}"
+      data-bib="{{ runner['bib_number']|lower }}"
+    >
+      <form method="post" class="d-flex justify-content-between align-items-center flex-wrap mb-0 flex-grow-1">
+        
+        <div class="flex-grow-1">
+          <div class="fw-bold">{{ runner['name'] }}</div>
+          <small class="text-muted">Bib: {{ runner['bib_number'] }}</small>
+        </div>
+
+        <input type="hidden" name="runner_id" value="{{ runner['id'] }}">
+        <button type="submit" class="btn btn-primary btn-sm ms-3">Log Lap</button>
+      </form>
+    </div>
     {% else %}
     <div class="text-center text-muted py-4">No runners registered for this event.</div>
     {% endfor %}
@@ -29,7 +45,9 @@
 </div>
 
 <script>
+document.addEventListener("DOMContentLoaded", () => {
   const flashContainer = document.getElementById("flashContainer");
+  const searchInput = document.getElementById("searchInput");
 
   function showFlash(message, type = "success") {
     const div = document.createElement("div");
@@ -42,21 +60,35 @@
     setTimeout(() => div.remove(), 3000);
   }
 
-  // Search Filter
-  document.getElementById("searchInput").addEventListener("input", function () {
-    const term = this.value.toLowerCase();
-    document.querySelectorAll(".list-group-item").forEach(item => {
-      const name = item.querySelector(".fw-bold").textContent.toLowerCase();
-      const bib = item.querySelector("small").textContent.toLowerCase();
-      item.style.display = (name.includes(term) || bib.includes(term)) ? "" : "none";
+  // ----------------------------------------------------
+  // SEARCH FILTER (WORKING VERSION)
+  // ----------------------------------------------------
+  searchInput.addEventListener("input", (ev) => {
+    const term = ev.target.value.trim().toLowerCase();
+    const items = document.querySelectorAll(".runner-item");
+
+    items.forEach(item => {
+      const name = item.dataset.name || "";
+      const bib = item.dataset.bib || "";
+
+      const matches = term === "" || name.includes(term) || bib.includes(term);
+
+      if (matches) {
+        item.classList.remove("runner-hidden");
+      } else {
+        item.classList.add("runner-hidden");
+      }
     });
   });
 
-  // AJAX POST
-  document.querySelectorAll("form").forEach(form => {
+  // ----------------------------------------------------
+  // AJAX POST for logging laps
+  // ----------------------------------------------------
+  document.querySelectorAll(".runner-item form").forEach(form => {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       const formData = new FormData(this);
+
       fetch(window.location.href, {
         method: "POST",
         body: formData,
@@ -66,13 +98,22 @@
       .then(data => {
         if (data.success) {
           showFlash(data.message, "success");
-          this.classList.add("bg-success-subtle");
-          setTimeout(() => this.classList.remove("bg-success-subtle"), 800);
+
+          const row = this.closest(".runner-item");
+          row.classList.add("bg-success-subtle");
+          setTimeout(() => row.classList.remove("bg-success-subtle"), 800);
+
         } else {
           showFlash(data.message || "Error logging lap", "danger");
         }
+      })
+      .catch(err => {
+        showFlash("Network error", "danger");
       });
     });
   });
+
+});
 </script>
+
 {% endblock %}

@@ -4,13 +4,19 @@
 
 {% block content %}
 <div class="container" style="padding: 90px;">
-  <div class="d-flex align-items-center mb-4">
+<div class="d-flex align-items-center mb-4">
     <img src="{{ url_for('static', filename='images/cover.jpg') }}"
          alt="Event Cover"
          class="img-fluid rounded me-3"
          style="max-height: 150px; width: auto;">
-    <h1 class="mb-0">Ranking Table</h1>
-  </div>
+
+    <div>
+        <h1 class="mb-0">Ranking Table</h1>
+        <br>
+        <h5>Current Date | Time: {{cDateTime}}</h5>
+    </div>
+</div>
+
   <h3>Event Name: {{ event_name }}</h3>
 
   <!-- Filter Dropdown -->
@@ -34,8 +40,8 @@
         <!--<th>Photo</th>-->
         <th>Bib Number</th>
         <th>Category</th>
-        <th>Loop Count</th>
-        <th>Last Lap Time</th>
+        <!--<th>Loop Count</th>-->
+        <th>Lap Time</th>
         {% if session.get('usersession') %}
           <th class="text-center" title="Add Lap">+</th>
           <th>Edit</th>
@@ -62,7 +68,7 @@
     -->
         <td>{{ row['bib_number'] }}</td>
         <td>{{ row['race_category'] }}</td>
-        <td>{{ row['laps_completed'] }}</td>
+        <!--<td>{{ row['laps_completed'] }}</td>-->
         <td>{{ row['last_lap_time'] }}</td>
 
         {% if session.get('usersession') %}
