@@ -13,7 +13,11 @@
     <div>
         <h1 class="mb-0">Ranking Table</h1>
         <br>
-        <h5>Current Date | Time: {{cDateTime}}</h5>
+        <h5>
+  Current Date | Time: 
+  <span id="liveDateTime"></span>
+</h5>
+
     </div>
 </div>
 
@@ -110,4 +114,27 @@
   </div>
   {% endif %}
 </div>
+
+
+<script>
+function updateClock() {
+    let now = new Date();
+
+    // Get components
+    let year = now.getFullYear();
+    let month = String(now.getMonth() + 1).padStart(2, '0');
+    let day = String(now.getDate()).padStart(2, '0');
+
+    let datePart = `${year}-${month}-${day}`;
+    let timePart = now.toLocaleTimeString();
+
+    document.getElementById("liveDateTime").innerText = datePart + " " + timePart;
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+</script>
+
+
+
 {% endblock %}

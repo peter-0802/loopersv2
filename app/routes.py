@@ -64,6 +64,7 @@ def event_page(event_id):
         FROM event
         LEFT JOIN runners ON runners.race_id = event.id
         WHERE event.id = ?
+        order by runner_id desc
     """, (event_id,))
     rows = cursor.fetchall()
 
@@ -627,4 +628,21 @@ def update_runner(runner_id):
     conn.commit()
     conn.close()
     flash("Runner updated successfully.", "success")
+    return redirect(url_for('event_page', event_id=event_id))
+
+
+@app.route('/delete_runner/<int:runner_id>', methods=['POST'])
+def delete_runner(runner_id):
+    event_id = request.form.get('event_id')  # redirect back to event page
+
+    conn = sqlite3.connect('loopers.db')
+    cur = conn.cursor()
+
+    # Delete the runner
+    cur.execute("DELETE FROM runners WHERE id = ?", (runner_id,))
+
+    conn.commit()
+    conn.close()
+
+    flash("Runner deleted successfully.", "danger")
     return redirect(url_for('event_page', event_id=event_id))

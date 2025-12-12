@@ -124,12 +124,29 @@
                   <td>{{ runner['name'] }}</td>
 
                   {% if session.get('usersession') %}
-                  <td class="text-end">
-                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
-                      data-bs-target="#updateRunnerModal{{ runner['id'] }}">
-                      _/
-                    </button>
-                  </td>
+<td class="text-end">
+  <div class="d-inline-flex align-items-center">
+
+    <!-- Edit Button -->
+    <button class="btn btn-sm btn-outline-primary me-1"
+            data-bs-toggle="modal"
+            data-bs-target="#updateRunnerModal{{ runner['id'] }}">
+      _/
+    </button>
+
+    <!-- Delete Button -->
+    <form method="POST" action="{{ url_for('delete_runner', runner_id=runner['id']) }}"
+          onsubmit="return confirm('Remove this runner?');">
+
+      <input type="hidden" name="event_id" value="{{ event['id'] }}">
+
+      <button class="btn btn-sm btn-outline-danger">×</button>
+    </form>
+
+  </div>
+</td>
+
+
                   {% endif %}
                 </tr>
 
